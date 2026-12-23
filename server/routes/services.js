@@ -11,13 +11,21 @@ router.get("/", async (req, res) => {
       "SELECT * FROM services ORDER BY id DESC"
     );
 
-    res.json({
+    return res.json({
       success: true,
       services: result.rows
     });
+
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
+    console.error("FETCH SERVICES ERROR:", {
+      message: error.message,
+      code: error.code,
+      detail: error.detail,
+      table: error.table,
+      column: error.column
+    });
+
+    return res.status(500).json({
       success: false,
       message: "Unable to fetch services"
     });
@@ -66,15 +74,16 @@ router.post("/", authMiddleware, async (req, res) => {
       ]
     );
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Service added successfully",
       service: result.rows[0]
     });
 
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
+    console.error("ADD SERVICE ERROR:", error);
+
+    return res.status(500).json({
       success: false,
       message: "Unable to add service"
     });
@@ -137,15 +146,16 @@ router.put("/:id", authMiddleware, async (req, res) => {
       });
     }
 
-    res.json({
+    return res.json({
       success: true,
       message: "Service updated successfully",
       service: result.rows[0]
     });
 
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
+    console.error("UPDATE SERVICE ERROR:", error);
+
+    return res.status(500).json({
       success: false,
       message: "Unable to update service"
     });
@@ -176,13 +186,13 @@ router.delete("/:id", authMiddleware, async (req, res) => {
       });
     }
 
-    res.json({
+    return res.json({
       success: true,
       message: "Service deleted successfully"
     });
 
   } catch (error) {
-    console.error(error.message);
+    console.error("DELETE SERVICE ERROR:", error);
 
     if (error.code === "23503") {
       return res.status(409).json({
@@ -191,7 +201,7 @@ router.delete("/:id", authMiddleware, async (req, res) => {
       });
     }
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Unable to delete service"
     });
