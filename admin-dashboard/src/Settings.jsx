@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 
-const API = "http://localhost:5000/api";
+const API = "https://kt-unisex-salon-project.onrender.com/api";
 
 const initialSettings = {
   salon_name: "KT Unisex Salon",

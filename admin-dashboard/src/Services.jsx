@@ -1,8 +1,14 @@
-
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2, X, Scissors, RefreshCw } from "lucide-react";
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  X,
+  Scissors,
+  RefreshCw
+} from "lucide-react";
 
-const API = "http://localhost:5000/api/services";
+const API = "https://kt-unisex-salon-project.onrender.com/api/services";
 
 function Services({ token }) {
   const [services, setServices] = useState([]);
@@ -27,6 +33,7 @@ function Services({ token }) {
     Authorization: `Bearer ${token}`
   };
 
+  // LOAD SERVICES
   const loadServices = async () => {
     try {
       setLoading(true);
@@ -41,7 +48,8 @@ function Services({ token }) {
 
       setServices(data.services || []);
     } catch (err) {
-      setError(err.message);
+      console.error("SERVICES ERROR:", err);
+      setError(err.message || "Failed to fetch services");
     } finally {
       setLoading(false);
     }
@@ -58,29 +66,40 @@ function Services({ token }) {
     });
   };
 
+  // ADD SERVICE
   const openAddForm = () => {
     setEditingId(null);
     setForm(emptyForm);
     setMessage("");
+    setError("");
     setShowForm(true);
   };
 
+  // EDIT SERVICE
   const openEditForm = (service) => {
     setEditingId(service.id);
+
     setForm({
       name: service.name || "",
       description: service.description || "",
       price: String(service.price ?? ""),
       duration_minutes: String(service.duration_minutes ?? 30)
     });
+
     setMessage("");
+    setError("");
     setShowForm(true);
   };
 
+  // SAVE SERVICE
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.name.trim() || form.price === "" || form.duration_minutes === "") {
+    if (
+      !form.name.trim() ||
+      form.price === "" ||
+      form.duration_minutes === ""
+    ) {
       setError("Please fill all required fields.");
       return;
     }
@@ -114,15 +133,17 @@ function Services({ token }) {
       setForm(emptyForm);
       setEditingId(null);
       setMessage(data.message || "Service saved successfully.");
-      await loadServices();
 
+      await loadServices();
     } catch (err) {
+      console.error("SAVE SERVICE ERROR:", err);
       setError(err.message);
     } finally {
       setSaving(false);
     }
   };
 
+  // DELETE SERVICE
   const deleteService = async (service) => {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${service.name}"?`
@@ -146,9 +167,10 @@ function Services({ token }) {
       }
 
       setMessage(data.message || "Service deleted successfully.");
-      await loadServices();
 
+      await loadServices();
     } catch (err) {
+      console.error("DELETE SERVICE ERROR:", err);
       setError(err.message);
     }
   };
@@ -167,8 +189,13 @@ function Services({ token }) {
         </button>
       </div>
 
-      {message && <div className="service-message">{message}</div>}
-      {error && <div className="service-error">{error}</div>}
+      {message && (
+        <div className="service-message">{message}</div>
+      )}
+
+      {error && (
+        <div className="service-error">{error}</div>
+      )}
 
       {loading ? (
         <div className="empty-section">
@@ -197,10 +224,16 @@ function Services({ token }) {
             <tbody>
               {services.map((service) => (
                 <tr key={service.id}>
-                  <td><strong>{service.name}</strong></td>
+                  <td>
+                    <strong>{service.name}</strong>
+                  </td>
+
                   <td>{service.description || "—"}</td>
+
                   <td>₹{Number(service.price).toFixed(2)}</td>
+
                   <td>{service.duration_minutes} min</td>
+
                   <td>
                     <div className="actions">
                       <button
@@ -231,7 +264,9 @@ function Services({ token }) {
         <div className="service-modal-overlay">
           <div className="service-modal">
             <div className="service-modal-header">
-              <h2>{editingId ? "Edit Service" : "Add New Service"}</h2>
+              <h2>
+                {editingId ? "Edit Service" : "Add New Service"}
+              </h2>
 
               <button
                 className="service-close"
@@ -244,6 +279,7 @@ function Services({ token }) {
 
             <form onSubmit={handleSubmit}>
               <label>Service Name *</label>
+
               <input
                 name="name"
                 value={form.name}
@@ -253,6 +289,7 @@ function Services({ token }) {
               />
 
               <label>Description</label>
+
               <textarea
                 name="description"
                 value={form.description}
@@ -262,6 +299,7 @@ function Services({ token }) {
               />
 
               <label>Price (₹) *</label>
+
               <input
                 name="price"
                 type="number"
@@ -274,6 +312,7 @@ function Services({ token }) {
               />
 
               <label>Duration (Minutes) *</label>
+
               <input
                 name="duration_minutes"
                 type="number"
@@ -298,7 +337,11 @@ function Services({ token }) {
                   className="gold-button"
                   disabled={saving}
                 >
-                  {saving ? "Saving..." : editingId ? "Update Service" : "Save Service"}
+                  {saving
+                    ? "Saving..."
+                    : editingId
+                    ? "Update Service"
+                    : "Save Service"}
                 </button>
               </div>
             </form>

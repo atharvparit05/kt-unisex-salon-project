@@ -1,6 +1,7 @@
-
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
+
+const API_URL = "https://kt-unisex-salon-project.onrender.com/api";
 
 function InvoiceDownload() {
   const { token } = useParams();
@@ -14,7 +15,7 @@ function InvoiceDownload() {
       setMessage("");
 
       const response = await fetch(
-        `http://localhost:5000/api/invoices/public/${encodeURIComponent(token)}/pdf`
+        `${API_URL}/invoices/public/${encodeURIComponent(token)}/pdf`
       );
 
       if (!response.ok) {

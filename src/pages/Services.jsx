@@ -1,5 +1,6 @@
-
 import { useEffect, useState } from "react";
+
+const API_URL = "https://kt-unisex-salon-project.onrender.com/api";
 
 function Services() {
   const [services, setServices] = useState([]);
@@ -11,9 +12,7 @@ function Services() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
-        "http://localhost:5000/api/services"
-      );
+      const response = await fetch(`${API_URL}/services`);
 
       if (!response.ok) {
         throw new Error("Unable to load services");
@@ -22,6 +21,7 @@ function Services() {
       const data = await response.json();
 
       setServices(data.services || []);
+
     } catch (err) {
       console.error("Services error:", err);
       setError("Services load hot nahit. Backend check kara.");

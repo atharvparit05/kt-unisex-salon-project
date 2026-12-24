@@ -1,7 +1,8 @@
-
 import { useState } from "react";
 import { Scissors, Lock, User } from "lucide-react";
 import "./Login.css";
+
+const API_URL = "https://kt-unisex-salon-project.onrender.com/api";
 
 function Login({ onLogin }) {
   const [username, setUsername] = useState("");
@@ -15,27 +16,24 @@ function Login({ onLogin }) {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/auth/login",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ username, password }),
-        }
-      );
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username, password }),
+      });
 
       const data = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || !data.success) {
         throw new Error(data.message || "Login failed");
       }
 
       onLogin(data.token, data.admin);
-
     } catch (err) {
-      setError(err.message);
+      console.error("LOGIN ERROR:", err);
+      setError(err.message || "Unable to connect to server.");
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+const API_URL = "https://kt-unisex-salon-project.onrender.com/api";
+
 function Messages({ token }) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -10,14 +12,11 @@ function Messages({ token }) {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
-        "http://localhost:5000/api/messages",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+      const response = await fetch(`${API_URL}/messages`, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      );
+      });
 
       const data = await response.json();
 
@@ -27,25 +26,28 @@ function Messages({ token }) {
 
       setMessages(data.messages || []);
     } catch (err) {
-      setError(err.message);
+      console.error("MESSAGES ERROR:", err);
+      setError(err.message || "Failed to fetch messages");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchMessages();
+    if (token) {
+      fetchMessages();
+    }
   }, [token]);
 
   const markAsRead = async (id) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/messages/${id}/read`,
+        `${API_URL}/messages/${id}/read`,
         {
           method: "PATCH",
           headers: {
-            Authorization: `Bearer ${token}`,
-          },
+            Authorization: `Bearer ${token}`
+          }
         }
       );
 
@@ -61,6 +63,7 @@ function Messages({ token }) {
         )
       );
     } catch (err) {
+      console.error("MARK READ ERROR:", err);
       alert(err.message);
     }
   };
@@ -86,6 +89,10 @@ function Messages({ token }) {
         </button>
       </div>
 
+      {error && (
+        <p style={{ color: "red" }}>{error}</p>
+      )}
+
       <div className="stats-grid">
         <div className="stat-card">
           <h3>Total Messages</h3>
@@ -97,8 +104,6 @@ function Messages({ token }) {
           <h2>{unreadCount}</h2>
         </div>
       </div>
-
-      {error && <p style={{ color: "red" }}>{error}</p>}
 
       {messages.length === 0 ? (
         <p>No messages received yet.</p>

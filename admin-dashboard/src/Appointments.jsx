@@ -10,6 +10,8 @@ import {
   Printer
 } from "lucide-react";
 
+const API = "https://kt-unisex-salon-project.onrender.com/api";
+
 function Appointments({ token }) {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,14 +33,11 @@ function Appointments({ token }) {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
-        "http://localhost:5000/api/appointments",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+      const response = await fetch(`${API}/appointments`, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      );
+      });
 
       const data = await response.json();
 
@@ -48,6 +47,7 @@ function Appointments({ token }) {
 
       setAppointments(data.appointments || []);
     } catch (err) {
+      console.error("APPOINTMENTS ERROR:", err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -55,7 +55,9 @@ function Appointments({ token }) {
   };
 
   useEffect(() => {
-    loadAppointments();
+    if (token) {
+      loadAppointments();
+    }
   }, [token]);
 
   // UPDATE STATUS
@@ -76,7 +78,7 @@ function Appointments({ token }) {
       setError("");
 
       const response = await fetch(
-        `http://localhost:5000/api/appointments/${id}/status`,
+        `${API}/appointments/${id}/status`,
         {
           method: "PATCH",
           headers: {
@@ -94,7 +96,6 @@ function Appointments({ token }) {
       }
 
       await loadAppointments();
-
     } catch (err) {
       setError(err.message);
     } finally {
@@ -123,7 +124,7 @@ function Appointments({ token }) {
       setError("");
 
       const response = await fetch(
-        `http://localhost:5000/api/invoices/${selectedAppointment.id}/create`,
+        `${API}/invoices/${selectedAppointment.id}/create`,
         {
           method: "POST",
           headers: {
@@ -147,7 +148,6 @@ function Appointments({ token }) {
 
       setGeneratedInvoice(data.invoice);
       await loadAppointments();
-
     } catch (err) {
       setError(err.message);
     } finally {
@@ -162,7 +162,7 @@ function Appointments({ token }) {
       setError("");
 
       const response = await fetch(
-        `http://localhost:5000/api/invoices/${appointmentId}/pdf`,
+        `${API}/invoices/${appointmentId}/pdf`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -187,7 +187,6 @@ function Appointments({ token }) {
       link.remove();
 
       window.URL.revokeObjectURL(url);
-
     } catch (err) {
       setError(err.message);
     } finally {
@@ -206,7 +205,6 @@ function Appointments({ token }) {
   return (
     <div className="empty-section">
 
-      {/* HEADER */}
       <div style={{
         display: "flex",
         justifyContent: "space-between",
@@ -229,7 +227,6 @@ function Appointments({ token }) {
         <p style={{ color: "red" }}>{error}</p>
       )}
 
-      {/* APPOINTMENT TABLE */}
       {loading ? (
         <p>Loading appointments...</p>
       ) : appointments.length === 0 ? (
@@ -348,7 +345,6 @@ function Appointments({ token }) {
         </div>
       )}
 
-      {/* INVOICE MODAL */}
       {selectedAppointment && (
         <div style={{
           position: "fixed",
@@ -437,9 +433,7 @@ function Appointments({ token }) {
 
                       <select
                         value={paymentMethod}
-                        onChange={(e) =>
-                          setPaymentMethod(e.target.value)
-                        }
+                        onChange={(e) => setPaymentMethod(e.target.value)}
                         style={{
                           width: "100%",
                           padding: "10px",
@@ -459,10 +453,7 @@ function Appointments({ token }) {
                     marginTop: "15px"
                   }}>
 
-                    <button
-                      type="submit"
-                      disabled={invoiceLoading}
-                    >
+                    <button type="submit" disabled={invoiceLoading}>
                       {invoiceLoading
                         ? "Generating..."
                         : "Generate Invoice"}
@@ -481,7 +472,6 @@ function Appointments({ token }) {
               </>
             ) : (
               <>
-                {/* INVOICE SUCCESS */}
                 <div id="invoice-print">
 
                   <h2 style={{ textAlign: "center" }}>

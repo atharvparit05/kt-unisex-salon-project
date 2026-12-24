@@ -1,5 +1,6 @@
-
 import { useState } from "react";
+
+const API_URL = "https://kt-unisex-salon-project.onrender.com/api";
 
 function Contact() {
   const [form, setForm] = useState({
@@ -41,21 +42,18 @@ function Contact() {
     try {
       setLoading(true);
 
-      const response = await fetch(
-        "http://localhost:5000/api/messages",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            name: form.name,
-            phone: form.phone,
-            email: form.email,
-            message: form.message
-          })
-        }
-      );
+      const response = await fetch(`${API_URL}/messages`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: form.name,
+          phone: form.phone,
+          email: form.email,
+          message: form.message
+        })
+      });
 
       const data = await response.json();
 
@@ -81,25 +79,18 @@ function Contact() {
 
   return (
     <div className="page">
-
       <section className="page-hero">
-        <p className="section-title">
-          GET IN TOUCH
-        </p>
+        <p className="section-title">GET IN TOUCH</p>
 
         <h1>
           Contact <span>Us</span>
         </h1>
 
-        <p>
-          We would love to hear from you
-        </p>
+        <p>We would love to hear from you</p>
       </section>
 
       <section className="contact-page">
-
         <div className="contact-info">
-
           <div className="contact-card">
             <h3>📞 Phone</h3>
             <p>9049050772</p>
@@ -115,11 +106,9 @@ function Contact() {
             <p>Monday - Sunday</p>
             <p>9:00 AM - 9:00 PM</p>
           </div>
-
         </div>
 
         <form className="contact-form" onSubmit={handleSubmit}>
-
           <h2>Send Us a Message</h2>
 
           <input
@@ -164,15 +153,11 @@ function Contact() {
           />
 
           {success && (
-            <p style={{ color: "green" }}>
-              {success}
-            </p>
+            <p style={{ color: "green" }}>{success}</p>
           )}
 
           {error && (
-            <p style={{ color: "#e74c3c" }}>
-              {error}
-            </p>
+            <p style={{ color: "#e74c3c" }}>{error}</p>
           )}
 
           <button
@@ -182,11 +167,8 @@ function Contact() {
           >
             {loading ? "Sending..." : "Send Message"}
           </button>
-
         </form>
-
       </section>
-
     </div>
   );
 }

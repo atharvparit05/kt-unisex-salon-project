@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import Appointments from "./Appointments";
@@ -7,10 +6,11 @@ import Services from "./Services";
 import Messages from "./Messages";
 import Settings from "./Settings";
 
-const API = "http://localhost:5000/api";
+const API = "https://kt-unisex-salon-project.onrender.com/api";
 
 function Dashboard({ token, admin, onLogout }) {
   const [activePage, setActivePage] = useState("overview");
+
   const [stats, setStats] = useState({
     total_bookings: 0,
     total_customers: 0,
@@ -30,7 +30,7 @@ function Dashboard({ token, admin, onLogout }) {
   useEffect(() => {
     verifyAdmin();
     fetchDashboardData();
-  }, []);
+  }, [token]);
 
   async function verifyAdmin() {
     try {
@@ -81,9 +81,7 @@ function Dashboard({ token, admin, onLogout }) {
 
       setStats(statsData.stats || {});
 
-      setMonthlyRevenue(
-        overviewData.monthlyRevenue || []
-      );
+      setMonthlyRevenue(overviewData.monthlyRevenue || []);
 
       setRecentAppointments(
         overviewData.recentAppointments || []
@@ -261,36 +259,16 @@ function Dashboard({ token, admin, onLogout }) {
   function renderContent() {
     switch (activePage) {
       case "appointments":
-        return (
-          <Appointments
-            token={token}
-            onLogout={onLogout}
-          />
-        );
+        return <Appointments token={token} onLogout={onLogout} />;
 
       case "customers":
-        return (
-          <Customers
-            token={token}
-            onLogout={onLogout}
-          />
-        );
+        return <Customers token={token} onLogout={onLogout} />;
 
       case "services":
-        return (
-          <Services
-            token={token}
-            onLogout={onLogout}
-          />
-        );
+        return <Services token={token} onLogout={onLogout} />;
 
       case "messages":
-        return (
-          <Messages
-            token={token}
-            onLogout={onLogout}
-          />
-        );
+        return <Messages token={token} onLogout={onLogout} />;
 
       case "settings":
         return (
@@ -318,7 +296,6 @@ function Dashboard({ token, admin, onLogout }) {
 
   return (
     <div className="dashboard-layout">
-
       <aside className="sidebar">
         <div className="sidebar-brand">
           <div className="brand-logo">KT</div>
@@ -364,10 +341,7 @@ function Dashboard({ token, admin, onLogout }) {
             </div>
           </div>
 
-          <button
-            className="logout-btn"
-            onClick={onLogout}
-          >
+          <button className="logout-btn" onClick={onLogout}>
             ↪ Logout
           </button>
         </div>

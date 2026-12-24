@@ -1,6 +1,7 @@
-
 import { useEffect, useState } from "react";
 import { Users, Search, RefreshCw } from "lucide-react";
+
+const API_URL = "https://kt-unisex-salon-project.onrender.com/api";
 
 function Customers({ token }) {
   const [customers, setCustomers] = useState([]);
@@ -13,14 +14,11 @@ function Customers({ token }) {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
-        "http://localhost:5000/api/customers",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+      const response = await fetch(`${API_URL}/customers`, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      );
+      });
 
       const data = await response.json();
 
@@ -30,14 +28,17 @@ function Customers({ token }) {
 
       setCustomers(data.customers || []);
     } catch (err) {
-      setError(err.message);
+      console.error("CUSTOMERS ERROR:", err);
+      setError(err.message || "Failed to fetch customers");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchCustomers();
+    if (token) {
+      fetchCustomers();
+    }
   }, [token]);
 
   const filteredCustomers = customers.filter((customer) => {
@@ -59,7 +60,7 @@ function Customers({ token }) {
           <p>View and manage your salon customers.</p>
         </div>
 
-        <button onClick={fetchCustomers}>
+        <button onClick={fetchCustomers} disabled={loading}>
           <RefreshCw size={17} />
           Refresh
         </button>
